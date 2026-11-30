@@ -66,7 +66,7 @@ input{width:7em}
 input[type=checkbox]{width:22px!important;height:22px;vertical-align:-4px;accent-color:var(--accent)}
 .hint{color:var(--soft);font-size:16px;margin:0}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#list{margin-top:12px}
+#list,.body{margin-top:12px}
 .tog{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0 4px;text-align:left;font-size:22px;font-weight:700;border-radius:12px}
 .tog:hover{border:0}
 .tog .cn{flex:1;font-weight:400;color:var(--soft);font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -113,7 +113,8 @@ input[type=checkbox]{width:22px!important;height:22px;vertical-align:-4px;accent
       <div class="list" id="list" hidden></div>
     </div>
     <div class="panel">
-      <h2>Hedef ve ayarlar</h2>
+      <div class="ph"><button id="toggleSet" class="tog" aria-expanded="false" aria-controls="setBody"><span>Ayarlar</span><span id="setSum" class="cn"></span><span class="chev" aria-hidden="true">▾</span></button></div>
+      <div id="setBody" class="body" hidden>
       <div class="row">
         <label for="target">Hedef</label>
         <input type="number" id="target" min="0" max="1000000" step="1" inputmode="numeric" placeholder="ör. 129">
@@ -129,10 +130,11 @@ input[type=checkbox]{width:22px!important;height:22px;vertical-align:-4px;accent
         <input id="newName" placeholder="Yeni zikir adı" style="flex:1;width:auto" maxlength="40">
         <button type="submit">Ekle</button>
       </form>
+      </div>
     </div>
     <div class="panel">
-      <h2>Bugün</h2>
-      <div class="stat">
+      <div class="ph"><button id="toggleDay" class="tog" aria-expanded="false" aria-controls="dayBody"><span>Bugün</span><span id="daySum" class="cn"></span><span class="chev" aria-hidden="true">▾</span></button></div>
+      <div class="stat body" id="dayBody" hidden>
         <section><div id="sToday">0</div><span>bugün</span></section>
         <section><div id="sAll">0</div><span>toplam</span></section>
         <section><div id="sRounds">0</div><span>tamamlanan tur</span></section>
@@ -235,6 +237,8 @@ function render(){
   document.querySelectorAll('#quick button').forEach(b=>b.style.borderColor=+b.dataset.t===it.t?'var(--accent)':'');
   $('sound').checked=st.sound;$('auto').checked=st.auto;
   $('curName').textContent=it.name+' · '+it.c+(it.t?' / '+it.t:'');
+  $('setSum').textContent='Hedef '+(it.t||'sınırsız')+' · ses '+(st.sound?'açık':'kapalı');
+  $('daySum').textContent=st.todayN.toLocaleString('tr-TR')+' zikir';
   if(!editing)renderList();
   $('sToday').textContent=st.todayN.toLocaleString('tr-TR');$('sAll').textContent=st.all.toLocaleString('tr-TR');$('sRounds').textContent=st.rounds;
   paintBeads();
@@ -251,6 +255,7 @@ function renderList(){
 }
 function setOpen(v){$('list').hidden=!v;$('editBtn').hidden=!v;$('toggleList').setAttribute('aria-expanded',String(v));if(!v&&editing){editing=false;renderList()}}
 $('toggleList').onclick=()=>setOpen($('list').hidden);
+[['toggleSet','setBody'],['toggleDay','dayBody']].forEach(([b,t])=>{$(b).onclick=()=>{const v=$(t).hidden;$(t).hidden=!v;$(b).setAttribute('aria-expanded',String(v))}});
 $('editBtn').onclick=()=>{editing=!editing;renderList()};
 $('list').onclick=e=>{
   if(e.target.id==='restore'){st.removed=[];addMissing();save();renderList();toast('Hazır zikirler geri getirildi');return}
@@ -276,7 +281,7 @@ const setT=v=>{v=Math.floor(Number(v));if(!Number.isFinite(v)||v<0)return;cur().
 $('target').addEventListener('input',e=>{if(e.target.value!=='')setT(e.target.value)});
 $('target').addEventListener('change',e=>{if(e.target.value==='')e.target.value=String(cur().t)});
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b){setT(b.dataset.t);$('target').value=b.dataset.t}};
-$('sound').onchange=e=>{st.sound=e.target.checked;save()};
+$('sound').onchange=e=>{st.sound=e.target.checked;save();render()};
 $('auto').onchange=e=>{st.auto=e.target.checked;save()};
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;const id='u'+Date.now();st.items.push({id,name:n,ar:'',t:Math.max(0,Math.floor(+$('target').value))||0,c:0});st.cur=id;$('newName').value='';save();render();if(editing)renderList()});
 render();
