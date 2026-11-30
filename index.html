@@ -17,63 +17,59 @@
    PICTURE the bead ring drawn large, counted beads glowing amber, the count in its centre
    COLOUR deep pine ground, warm ivory ink, olive-wood beads, amber for counted
    TYPE Amiri for Arabic, Outfit for numbers and UI
-   LAYOUT one column everywhere: ring and tap button on top, dhikr list, settings and daily tally below */
+   LAYOUT counter fills the whole screen (title + menu button, ring, controls); dhikr list, settings and tally live in a full-screen menu */
 :root{color-scheme:light dark;--bg:light-dark(#f3efe6,#0e2a22);--panel:light-dark(#fffdf8,#14372d);--ink:light-dark(#173a2f,#efe8d8);--soft:light-dark(#5f7268,#a9b9ae);--line:light-dark(#d9d2c2,#2a5244);--bead:light-dark(#b9a88a,#3d5a4d);--beadEdge:light-dark(#9c8b6c,#2c463b);--done:#d9982b;--doneHi:#f2c46a;--accent:light-dark(#1f6b52,#5cc39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-.app{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-block:clamp(16px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:680px;margin:0 auto}
-h1{font-weight:700;font-size:clamp(34px,7vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0}
-.main{display:flex;flex-direction:column;gap:14px}
-.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-.head p{margin:0;color:var(--soft);font-size:17px}
-.fig{position:relative;width:100%;aspect-ratio:1;max-height:min(60vh,600px);margin:0 auto;cursor:pointer;user-select:none;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:21px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.app{height:100%;height:100dvh;display:flex;flex-direction:column;gap:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:720px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-weight:700;font-size:clamp(30px,8vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.menuBtn{font-size:22px;font-weight:500;min-height:56px;padding:0 22px}
+.fig{position:relative;flex:1;min-height:0;width:100%;cursor:pointer;user-select:none;touch-action:manipulation}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
-.ar{font-family:Amiri,serif;font-size:clamp(30px,7vw,44px);line-height:1.3;direction:rtl}
-.tr{color:var(--soft);font-size:20px}
-.num{font-weight:300;font-size:clamp(80px,22vw,140px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.of{color:var(--soft);font-size:20px;white-space:nowrap}
+.centre>*{max-width:calc(var(--d,300px)*.72)}
+.ar{font-family:Amiri,serif;font-size:clamp(24px,calc(var(--d,300px)*.12),60px);line-height:1.3;direction:rtl}
+.tr{color:var(--soft);font-size:clamp(18px,calc(var(--d,300px)*.075),30px);line-height:1.2}
+.num{font-weight:300;font-size:clamp(64px,calc(var(--d,300px)*.36),200px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.of{color:var(--soft);font-size:clamp(18px,calc(var(--d,300px)*.075),30px);white-space:nowrap}
 .controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
-button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:50px;padding:0 20px;cursor:pointer}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:56px;padding:0 20px;cursor:pointer}
 button:hover{border-color:var(--accent)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:active{transform:scale(.97)}
-.tap{background:var(--accent);color:light-dark(#fff,#0e2a22);border:0;font-weight:700;font-size:26px;min-height:76px}
+.tap{background:var(--accent);color:light-dark(#fff,#0e2a22);border:0;font-weight:700;font-size:32px;min-height:96px}
 .tap:hover{filter:brightness(1.08)}
-.side{display:flex;flex-direction:column;gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
-.panel h2{font-size:22px;margin:0 0 10px;font-weight:700}
-.list{display:flex;flex-direction:column;gap:6px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:10px 14px;min-height:64px}
-.item.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.item b{font-weight:500;display:block}
-.item small{color:var(--soft);font-family:Amiri,serif;font-size:22px}
-.item .c{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.menu{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.menu>div{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.menuHead{position:sticky;top:0;z-index:1;background:var(--bg);padding-block:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h2{font-size:28px;margin:0;font-weight:700;line-height:1.2}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;border-radius:14px;padding:12px 16px;min-height:76px}
+.item.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.item b{font-weight:500;display:block;font-size:23px}
+.item small{color:var(--soft);font-family:Amiri,serif;font-size:26px}
+.item .c{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap;font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row label{color:var(--soft)}
-select,input{font:inherit;font-size:19px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:50px;padding:0 10px}
+select,input{font:inherit;font-size:21px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:56px;padding:0 12px}
 input{width:7em}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.stat div{font-size:38px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat div{font-size:46px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
 .stat section{display:flex;flex-direction:column;align-items:center;gap:2px}
-.stat span{font-size:16px;color:var(--soft)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--done);color:#2a1a00;padding:10px 18px;border-radius:999px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none}
+.stat span{font-size:18px;color:var(--soft)}
+.toast{position:fixed;z-index:20;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--done);color:#2a1a00;padding:12px 20px;border-radius:999px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input[type=checkbox]{width:22px!important;height:22px;vertical-align:-4px;accent-color:var(--accent)}
-.hint{color:var(--soft);font-size:16px;margin:0}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#list,.body{margin-top:12px}
-.tog{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0 4px;text-align:left;font-size:22px;font-weight:700;border-radius:12px}
-.tog:hover{border:0}
-.tog .cn{flex:1;font-weight:400;color:var(--soft);font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tog .chev{font-size:20px;transition:transform .2s}
-.tog[aria-expanded=true] .chev{transform:rotate(180deg)}
-.ph h2{margin:0}
-.ed{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 6.5em;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px}
+input[type=checkbox]{width:26px!important;height:26px;vertical-align:-5px;accent-color:var(--accent)}
+.hint{color:var(--soft);font-size:18px;margin:0}
+.ed{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 6.5em;gap:6px;padding:10px;border:1px solid var(--line);border-radius:14px}
 .ed input{width:100%}
 .ed .ea{font-family:Amiri,serif}
 .ed .row{grid-column:1/-1;justify-content:space-between}
@@ -85,62 +81,61 @@ input[type=checkbox]{width:22px!important;height:22px;vertical-align:-4px;accent
 </head>
 <body>
 
-<div class="app">
-  <section class="main">
-    <div class="head">
-      <h1>Zikirmatik</h1>
-      <p id="sub">Halkaya dokun ya da boşluk tuşuna bas</p>
+<div class="app pad">
+  <div class="head">
+    <h1>Zikirmatik</h1>
+    <button class="menuBtn" id="menuBtn" aria-controls="menu" aria-expanded="false">☰ Menü</button>
+  </div>
+  <div class="fig" id="fig" role="button" tabindex="0" aria-label="Zikir say">
+    <svg id="ring" aria-hidden="true"></svg>
+    <div class="centre">
+      <div class="ar" id="ar"></div>
+      <div class="num" id="num">0</div>
+      <div class="of" id="of"></div>
+      <div class="tr" id="tr"></div>
     </div>
-    <div class="fig" id="fig" role="button" tabindex="0" aria-label="Zikir say">
-      <svg id="ring" aria-hidden="true"></svg>
-      <div class="centre">
-        <div class="ar" id="ar"></div>
-        <div class="num" id="num">0</div>
-        <div class="of" id="of"></div>
-        <div class="tr" id="tr"></div>
-      </div>
-    </div>
-    <div class="controls">
-      <button id="undo" title="Geri al">↶ Geri</button>
-      <button class="tap" id="tap">Say</button>
-      <span class="confirm" id="resetBox"><button id="reset">Sıfırla</button></span>
-    </div>
-  </section>
+  </div>
+  <div class="controls">
+    <button id="undo" title="Geri al">↶ Geri</button>
+    <button class="tap" id="tap">Say</button>
+    <span class="confirm" id="resetBox"><button id="reset">Sıfırla</button></span>
+  </div>
+</div>
 
-  <aside class="side">
+<div class="menu pad" id="menu" role="dialog" aria-modal="true" aria-label="Menü" hidden>
+  <div>
+    <div class="head menuHead"><h1>Menü</h1><button class="menuBtn" id="closeMenu">✕ Kapat</button></div>
     <div class="panel">
-      <div class="ph"><button id="toggleList" class="tog" aria-expanded="false" aria-controls="list"><span>Zikirler</span><span id="curName" class="cn"></span><span class="chev" aria-hidden="true">▾</span></button><button id="editBtn" hidden>Düzenle</button></div>
-      <div class="list" id="list" hidden></div>
+      <div class="ph"><h2>Zikirler</h2><button id="editBtn">Düzenle</button></div>
+      <div class="list" id="list"></div>
     </div>
     <div class="panel">
-      <div class="ph"><button id="toggleSet" class="tog" aria-expanded="false" aria-controls="setBody"><span>Ayarlar</span><span id="setSum" class="cn"></span><span class="chev" aria-hidden="true">▾</span></button></div>
-      <div id="setBody" class="body" hidden>
+      <div class="ph"><h2>Ayarlar</h2></div>
       <div class="row">
         <label for="target">Hedef</label>
         <input type="number" id="target" min="0" max="1000000" step="1" inputmode="numeric" placeholder="ör. 129">
-        <span class="row" id="quick"><button type="button" data-t="33">33</button><button type="button" data-t="99">99</button><button type="button" data-t="100">100</button><button type="button" data-t="1000">1000</button><button type="button" data-t="0">Sınırsız</button></span>
       </div>
-      <p class="hint" style="margin-top:6px">İstediğiniz sayıyı yazın (ör. Yâ Latîf için 129). 0 = sınırsız.</p>
-      <div class="row" style="margin-top:8px">
-        <label><input type="checkbox" id="sound" checked style="width:auto;min-height:auto"> Ses</label>
-        <label><input type="checkbox" id="auto" checked style="width:auto;min-height:auto"> Tesbihat sırası</label>
+      <div class="row" id="quick" style="margin-top:10px"><button type="button" data-t="33">33</button><button type="button" data-t="99">99</button><button type="button" data-t="100">100</button><button type="button" data-t="1000">1000</button><button type="button" data-t="0">Sınırsız</button></div>
+      <p class="hint" style="margin-top:8px">İstediğiniz sayıyı yazın (ör. Yâ Latîf için 129). 0 = sınırsız.</p>
+      <div class="row" style="margin-top:12px">
+        <label><input type="checkbox" id="sound" checked style="min-height:auto"> Ses</label>
+        <label><input type="checkbox" id="auto" checked style="min-height:auto"> Tesbihat sırası</label>
       </div>
       <p class="hint" style="margin-top:8px">Tesbihat sırası açıkken 33 Sübhanallah, 33 Elhamdülillah, 33 Allahu Ekber otomatik ilerler.</p>
-      <form class="row" id="addForm" style="margin-top:12px">
+      <form class="row" id="addForm" style="margin-top:14px">
         <input id="newName" placeholder="Yeni zikir adı" style="flex:1;width:auto" maxlength="40">
         <button type="submit">Ekle</button>
       </form>
-      </div>
     </div>
     <div class="panel">
-      <div class="ph"><button id="toggleDay" class="tog" aria-expanded="false" aria-controls="dayBody"><span>Bugün</span><span id="daySum" class="cn"></span><span class="chev" aria-hidden="true">▾</span></button></div>
-      <div class="stat body" id="dayBody" hidden>
+      <div class="ph"><h2>Bugün</h2></div>
+      <div class="stat">
         <section><div id="sToday">0</div><span>bugün</span></section>
         <section><div id="sAll">0</div><span>toplam</span></section>
         <section><div id="sRounds">0</div><span>tamamlanan tur</span></section>
       </div>
     </div>
-  </aside>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -171,7 +166,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 const N=33,svg=$('ring');
 function drawRing(){
-  const W=svg.clientWidth,H=svg.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-Math.min(W,H)*.09,r=Math.max(6,R*Math.PI/N*.82);
+  const W=svg.clientWidth,H=svg.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-Math.min(W,H)*.07,r=Math.max(6,R*Math.PI/N*.82);
   let h=`<defs><radialGradient id="g0" cx=".35" cy=".3"><stop offset="0" stop-color="var(--bead)" stop-opacity=".55"/><stop offset="1" stop-color="var(--bead)"/></radialGradient><radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="var(--doneHi)"/><stop offset="1" stop-color="var(--done)"/></radialGradient></defs>`;
   h+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--beadEdge)" stroke-width="1.5"/>`;
   // imame (head bead) at the bottom
@@ -183,7 +178,7 @@ function drawRing(){
     h+=`<circle class="b" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" stroke="var(--beadEdge)" stroke-width="1" style="transition:fill .2s,transform .2s;transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px"/>`;
   }
   h+=`<ellipse cx="${cx}" cy="${iy}" rx="${r*.8}" ry="${r*1.15}" fill="var(--accent)" stroke="var(--beadEdge)"/>`;
-  svg.innerHTML=h;paintBeads();
+  svg.innerHTML=h;$('fig').style.setProperty('--d',(2*(R-r)).toFixed(0)+'px');paintBeads();
 }
 function paintBeads(){
   const it=cur(),t=it.t||N;
@@ -236,9 +231,6 @@ function render(){
   if(document.activeElement!==$('target'))$('target').value=String(it.t);
   document.querySelectorAll('#quick button').forEach(b=>b.style.borderColor=+b.dataset.t===it.t?'var(--accent)':'');
   $('sound').checked=st.sound;$('auto').checked=st.auto;
-  $('curName').textContent=it.name+' · '+it.c+(it.t?' / '+it.t:'');
-  $('setSum').textContent='Hedef '+(it.t||'sınırsız')+' · ses '+(st.sound?'açık':'kapalı');
-  $('daySum').textContent=st.todayN.toLocaleString('tr-TR')+' zikir';
   if(!editing)renderList();
   $('sToday').textContent=st.todayN.toLocaleString('tr-TR');$('sAll').textContent=st.all.toLocaleString('tr-TR');$('sRounds').textContent=st.rounds;
   paintBeads();
@@ -246,20 +238,20 @@ function render(){
 
 $('fig').addEventListener('pointerdown',e=>{e.preventDefault();count()});
 $('tap').onclick=count;$('undo').onclick=undo;$('reset').onclick=askReset;
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'||e.key==='Enter'){if(e.target.tagName==='BUTTON'&&e.target.id!=='tap')return;e.preventDefault();if(e.target.id!=='tap')count()}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
+document.addEventListener('keydown',e=>{if(!$('menu').hidden){if(e.key==='Escape')setMenu(false);return}if(e.target.tagName==='INPUT')return;if(e.code==='Space'||e.key==='Enter'){if(e.target.tagName==='BUTTON'&&e.target.id!=='tap')return;e.preventDefault();if(e.target.id!=='tap')count()}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
 function renderList(){
   $('editBtn').textContent=editing?'Bitti':'Düzenle';
   if(!editing){$('list').innerHTML=st.items.map(i=>`<button class="item${i.id===st.cur?' on':''}" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${esc(i.ar||'')}</small></span><span class="c">${i.c}${i.t?' / '+i.t:''}</span></button>`).join('');return}
   $('list').innerHTML=st.items.map(i=>`<div class="ed" data-id="${esc(i.id)}"><input class="en" value="${esc(i.name)}" maxlength="40" aria-label="Zikir adı" placeholder="Ad"><input class="ea" dir="rtl" value="${esc(i.ar||'')}" maxlength="80" aria-label="Arapça yazılış" placeholder="Arapça (isteğe bağlı)"><input class="et" type="number" min="0" max="1000000" inputmode="numeric" value="${i.t}" aria-label="Hedef"><span class="row"><span class="hint">Sayı: ${i.c} · hedef 0 = sınırsız</span><span class="row"><button data-act="save">Kaydet</button><button class="danger" data-act="del">Sil</button></span></span></div>`).join('')
     +(st.removed.length?'<button id="restore">Silinen hazır zikirleri geri getir</button>':'');
 }
-function setOpen(v){$('list').hidden=!v;$('editBtn').hidden=!v;$('toggleList').setAttribute('aria-expanded',String(v));if(!v&&editing){editing=false;renderList()}}
-$('toggleList').onclick=()=>setOpen($('list').hidden);
-[['toggleSet','setBody'],['toggleDay','dayBody']].forEach(([b,t])=>{$(b).onclick=()=>{const v=$(t).hidden;$(t).hidden=!v;$(b).setAttribute('aria-expanded',String(v))}});
+function setMenu(v){$('menu').hidden=!v;$('menuBtn').setAttribute('aria-expanded',String(v));document.body.style.overflow=v?'hidden':'';if(!v&&editing){editing=false;renderList()}if(v){$('menu').scrollTop=0;$('closeMenu').focus()}else $('menuBtn').focus()}
+$('menuBtn').onclick=()=>setMenu(true);
+$('closeMenu').onclick=()=>setMenu(false);
 $('editBtn').onclick=()=>{editing=!editing;renderList()};
 $('list').onclick=e=>{
   if(e.target.id==='restore'){st.removed=[];addMissing();save();renderList();toast('Hazır zikirler geri getirildi');return}
-  const b=e.target.closest('.item');if(b){st.cur=b.dataset.id;save();render();setOpen(false);return}
+  const b=e.target.closest('.item');if(b){st.cur=b.dataset.id;save();render();setMenu(false);return}
   const btn=e.target.closest('button[data-act]');if(!btn)return;
   const row=btn.closest('.ed'),id=row.dataset.id,it=st.items.find(i=>i.id===id);if(!it)return;
   const act=btn.dataset.act;
