@@ -1,6 +1,6 @@
 // Zikirmatik service worker: ilk ziyaretten sonra çevrimdışı çalışır.
 // Sayfa değişince VERSION'u artırın ki telefonlar yeni hâli alsın.
-const VERSION = 'zikirmatik-v5';
+const VERSION = 'zikirmatik-v6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
