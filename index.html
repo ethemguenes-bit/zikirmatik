@@ -21,6 +21,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3efe6,#0e2a22);--panel:light-dark(#fffdf8,#14372d);--ink:light-dark(#173a2f,#efe8d8);--soft:light-dark(#5f7268,#a9b9ae);--line:light-dark(#d9d2c2,#2a5244);--bead:light-dark(#b9a88a,#3d5a4d);--beadEdge:light-dark(#9c8b6c,#2c463b);--done:#d9982b;--doneHi:#f2c46a;--accent:light-dark(#1f6b52,#5cc39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .app{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-block:clamp(16px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:680px;margin:0 auto}
@@ -64,7 +65,13 @@ input{width:7em}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 input[type=checkbox]{width:22px!important;height:22px;vertical-align:-4px;accent-color:var(--accent)}
 .hint{color:var(--soft);font-size:16px;margin:0}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#list{margin-top:12px}
+.tog{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0 4px;text-align:left;font-size:22px;font-weight:700;border-radius:12px}
+.tog:hover{border:0}
+.tog .cn{flex:1;font-weight:400;color:var(--soft);font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tog .chev{font-size:20px;transition:transform .2s}
+.tog[aria-expanded=true] .chev{transform:rotate(180deg)}
 .ph h2{margin:0}
 .ed{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 6.5em;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px}
 .ed input{width:100%}
@@ -102,8 +109,8 @@ input[type=checkbox]{width:22px!important;height:22px;vertical-align:-4px;accent
 
   <aside class="side">
     <div class="panel">
-      <div class="ph"><h2>Zikirler</h2><button id="editBtn">Düzenle</button></div>
-      <div class="list" id="list"></div>
+      <div class="ph"><button id="toggleList" class="tog" aria-expanded="false" aria-controls="list"><span>Zikirler</span><span id="curName" class="cn"></span><span class="chev" aria-hidden="true">▾</span></button><button id="editBtn" hidden>Düzenle</button></div>
+      <div class="list" id="list" hidden></div>
     </div>
     <div class="panel">
       <h2>Hedef ve ayarlar</h2>
@@ -227,6 +234,7 @@ function render(){
   if(document.activeElement!==$('target'))$('target').value=String(it.t);
   document.querySelectorAll('#quick button').forEach(b=>b.style.borderColor=+b.dataset.t===it.t?'var(--accent)':'');
   $('sound').checked=st.sound;$('auto').checked=st.auto;
+  $('curName').textContent=it.name+' · '+it.c+(it.t?' / '+it.t:'');
   if(!editing)renderList();
   $('sToday').textContent=st.todayN.toLocaleString('tr-TR');$('sAll').textContent=st.all.toLocaleString('tr-TR');$('sRounds').textContent=st.rounds;
   paintBeads();
@@ -241,10 +249,12 @@ function renderList(){
   $('list').innerHTML=st.items.map(i=>`<div class="ed" data-id="${esc(i.id)}"><input class="en" value="${esc(i.name)}" maxlength="40" aria-label="Zikir adı" placeholder="Ad"><input class="ea" dir="rtl" value="${esc(i.ar||'')}" maxlength="80" aria-label="Arapça yazılış" placeholder="Arapça (isteğe bağlı)"><input class="et" type="number" min="0" max="1000000" inputmode="numeric" value="${i.t}" aria-label="Hedef"><span class="row"><span class="hint">Sayı: ${i.c} · hedef 0 = sınırsız</span><span class="row"><button data-act="save">Kaydet</button><button class="danger" data-act="del">Sil</button></span></span></div>`).join('')
     +(st.removed.length?'<button id="restore">Silinen hazır zikirleri geri getir</button>':'');
 }
+function setOpen(v){$('list').hidden=!v;$('editBtn').hidden=!v;$('toggleList').setAttribute('aria-expanded',String(v));if(!v&&editing){editing=false;renderList()}}
+$('toggleList').onclick=()=>setOpen($('list').hidden);
 $('editBtn').onclick=()=>{editing=!editing;renderList()};
 $('list').onclick=e=>{
   if(e.target.id==='restore'){st.removed=[];addMissing();save();renderList();toast('Hazır zikirler geri getirildi');return}
-  const b=e.target.closest('.item');if(b){st.cur=b.dataset.id;save();render();return}
+  const b=e.target.closest('.item');if(b){st.cur=b.dataset.id;save();render();setOpen(false);return}
   const btn=e.target.closest('button[data-act]');if(!btn)return;
   const row=btn.closest('.ed'),id=row.dataset.id,it=st.items.find(i=>i.id===id);if(!it)return;
   const act=btn.dataset.act;
