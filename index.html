@@ -64,7 +64,30 @@ button:active{transform:scale(.97)}
 .row label{color:var(--soft)}
 select,input{font:inherit;font-size:21px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:56px;padding:0 12px}
 input{width:7em}
-.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.line{margin:4px 0 0;color:var(--soft);font-size:18px;line-height:1.3}
+.line b{color:var(--ink);font-weight:500}
+.line span{white-space:nowrap}
+.panel h3{font-size:21px;margin:22px 0 10px;font-weight:700}
+.virds{display:flex;flex-direction:column;gap:8px}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;border-radius:14px;padding:10px 16px;min-height:64px}
+.vr .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.vr .bar span{display:block;height:100%;background:var(--accent);border-radius:5px}
+.vr.ok .bar span{background:var(--done)}
+.vr .n{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.vr.ok .n{color:var(--done);font-weight:500}
+.chart{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:150px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px}
+.col span{width:100%;max-width:26px;min-height:3px;border-radius:5px 5px 2px 2px;background:var(--accent);opacity:.85}
+.col.full span{background:var(--done);opacity:1}
+.col.zero span{background:var(--line)}
+.col i{font-style:normal;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.col.now i{color:var(--ink);font-weight:700}
+.days{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--line)}
+.days div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.days b{font-weight:500}
+.days span{font-variant-numeric:tabular-nums}
+.days small{grid-column:1/-1;color:var(--soft);font-size:17px;line-height:1.35}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;text-align:center}
 .stat div{font-size:46px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1.1}
 .stat section{display:flex;flex-direction:column;align-items:center;gap:2px}
 .stat span{font-size:18px;color:var(--soft)}
@@ -87,7 +110,7 @@ input[type=checkbox]{width:26px!important;height:26px;vertical-align:-5px;accent
 
 <div class="app pad">
   <div class="head">
-    <h1>Zikirmatik</h1>
+    <div><h1>Zikirmatik</h1><p class="line" id="line"></p></div>
     <button class="menuBtn" id="menuBtn" aria-controls="menu" aria-expanded="false">☰ Menü</button>
   </div>
   <div class="fig" id="fig" role="button" tabindex="0" aria-label="Zikir say">
@@ -121,9 +144,15 @@ input[type=checkbox]{width:26px!important;height:26px;vertical-align:-5px;accent
       </div>
       <div class="row" id="quick" style="margin-top:10px"><button type="button" data-t="33">33</button><button type="button" data-t="99">99</button><button type="button" data-t="100">100</button><button type="button" data-t="1000">1000</button><button type="button" data-t="0">Sınırsız</button></div>
       <p class="hint" style="margin-top:8px">İstediğiniz sayıyı yazın (ör. Yâ Latîf için 129). 0 = sınırsız.</p>
+      <div class="row" style="margin-top:14px">
+        <label for="vird">Günlük vird</label>
+        <input type="number" id="vird" min="0" max="1000000" step="1" inputmode="numeric" placeholder="ör. 100">
+      </div>
+      <p class="hint" style="margin-top:8px">Bu zikri her gün kaç kez çekmek istiyorsunuz? Takip bölümünde gün gün izlenir. 0 = vird yok.</p>
       <div class="row" style="margin-top:12px">
         <label><input type="checkbox" id="sound" checked style="min-height:auto"> Ses</label>
         <label><input type="checkbox" id="auto" checked style="min-height:auto"> Tesbihat sırası</label>
+        <label id="wakeBox" hidden><input type="checkbox" id="wake" style="min-height:auto"> Ekran kapanmasın</label>
       </div>
       <p class="hint" style="margin-top:8px">Tesbihat sırası açıkken 33 Sübhanallah, 33 Elhamdülillah, 33 Allahu Ekber otomatik ilerler.</p>
       <form class="row" id="addForm" style="margin-top:14px">
@@ -132,12 +161,29 @@ input[type=checkbox]{width:26px!important;height:26px;vertical-align:-5px;accent
       </form>
     </div>
     <div class="panel">
-      <div class="ph"><h2>Bugün</h2></div>
+      <div class="ph"><h2>Takip</h2></div>
       <div class="stat">
         <section><div id="sToday">0</div><span>bugün</span></section>
-        <section><div id="sAll">0</div><span>toplam</span></section>
-        <section><div id="sRounds">0</div><span>tamamlanan tur</span></section>
+        <section><div id="sStreak">0</div><span>gün seri</span></section>
+        <section><div id="sWeek">0</div><span>son 7 gün</span></section>
+        <section><div id="sAll">0</div><span>toplam · <b id="sRounds">0</b> tur</span></section>
       </div>
+      <h3>Bugünkü virdim</h3>
+      <div class="virds" id="virds"></div>
+      <h3>Son 14 gün</h3>
+      <div class="chart" id="chart"></div>
+      <p class="hint" id="chartNote"></p>
+      <div class="days" id="days"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Yedek</h2></div>
+      <p class="hint">Sayılar yalnızca bu telefonda saklanır. Telefon değiştirirken ya da tarayıcı verisini silmeden önce yedek alın.</p>
+      <div class="row" style="margin-top:12px">
+        <button id="exportBtn">Yedeği indir</button>
+        <button id="importBtn">Yedekten yükle</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="confirm" id="importBox" style="margin-top:10px"></div>
     </div>
   </div>
 </div>
@@ -153,17 +199,35 @@ const presets=[
   {id:'tevhid',name:'Lâ ilâhe illallah',ar:'لَا إِلَٰهَ إِلَّا ٱللَّٰهُ',t:100},
   {id:'istigfar',name:'Estağfirullah',ar:'أَسْتَغْفِرُ ٱللَّٰهَ',t:100},
   {id:'salavat',name:'Salavat',ar:'ٱللَّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ',t:100},
-  {id:'latif',name:'Yâ Latîf',ar:'يَا لَطِيفُ',t:129}
+  {id:'latif',name:'Yâ Latîf',ar:'يَا لَطِيفُ',t:129},
+  {id:'mukaddim',name:'Yâ Mukaddim',ar:'يَا مُقَدِّمُ',t:100}
 ];
-const today=()=>new Date().toISOString().slice(0,10);
-let st={items:presets.map(p=>({...p,c:0})),cur:'subhan',day:today(),todayN:0,all:0,rounds:0,sound:true,auto:true,hist:[],removed:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)st={...st,...s}}catch(e){}
-if(!Array.isArray(st.removed))st.removed=[];
-const addMissing=()=>presets.forEach(p=>{if(!st.removed.includes(p.id)&&!st.items.find(i=>i.id===p.id))st.items.push({...p,c:0})});
-addMissing();
+// Yerel tarih (toISOString UTC verir; gece yarısından sonra yanlış güne yazardı)
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>day();
+const dayAt=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const blank=()=>({items:presets.map(p=>({...p,c:0,v:0})),cur:'subhan',day:today(),todayN:0,all:0,rounds:0,sound:true,auto:true,wake:false,hist:[],removed:[],log:{}});
+let st=blank();
+function load(s){
+  st={...blank(),...s};
+  if(!Array.isArray(st.removed))st.removed=[];
+  if(!st.log||typeof st.log!=='object')st.log={};
+  st.items.forEach(i=>{if(!(i.v>=0))i.v=0});
+  // Eski sürümden gelen bugünkü toplamı kaybetme (zikir dağılımı bilinmiyordu)
+  if(st.day===today()&&st.todayN>0&&!st.log[today()])st.log[today()]={_eski:st.todayN};
+  addMissing();
+}
+const addMissing=()=>presets.forEach(p=>{if(!st.removed.includes(p.id)&&!st.items.find(i=>i.id===p.id))st.items.push({...p,c:0,v:0})});
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.items)load(s);else addMissing()}catch(e){addMissing()}
 let editing=false;
-if(st.day!==today()){st.day=today();st.todayN=0}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...st,hist:st.hist.slice(-200)}))}catch(e){}};
+const prune=()=>{const ks=Object.keys(st.log).sort();ks.slice(0,Math.max(0,ks.length-800)).forEach(k=>delete st.log[k])};
+const save=()=>{st.day=today();st.todayN=dayTotal(today());prune();try{localStorage.setItem(KEY,JSON.stringify({...st,hist:st.hist.slice(-300)}))}catch(e){}};
+const dayTotal=k=>Object.values(st.log[k]||{}).reduce((a,b)=>a+b,0);
+const dayOf=(k,id)=>(st.log[k]||{})[id]||0;
+function bump(k,id,d){const L=st.log[k]||(st.log[k]={});L[id]=Math.max(0,(L[id]||0)+d);if(!L[id])delete L[id];if(!Object.keys(L).length)delete st.log[k]}
+const virdItems=()=>st.items.filter(i=>i.v>0);
+const virdDone=k=>{const v=virdItems();return v.length>0&&v.every(i=>dayOf(k,i.id)>=i.v)};
+function streak(){let s=0,i=dayTotal(today())>0?0:1;while(dayTotal(day(dayAt(i)))>0){s++;i++}return s}
 const $=id=>document.getElementById(id);
 const cur=()=>st.items.find(i=>i.id===st.cur)||st.items[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -203,8 +267,11 @@ let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('sho
 function count(){
   const it=cur();
   if(it.t&&it.c>=it.t)it.c=0;
-  it.c++;st.todayN++;st.all++;st.hist.push(it.id);
-  if(it.t&&it.c===it.t){
+  const k=today();
+  it.c++;st.all++;bump(k,it.id,1);st.hist.push({i:it.id,d:k});
+  if(it.v&&dayOf(k,it.id)===it.v&&!(it.t&&it.c===it.t)){
+    click(true);buzz([60,60,120]);toast(virdDone(k)?'Bugünkü tüm virdler tamam, elhamdülillah':it.name+' · bugünkü vird tamam');
+  }else if(it.t&&it.c===it.t){
     st.rounds++;click(true);buzz([60,60,120]);
     const seq=['subhan','hamd','ekber'],ix=seq.indexOf(it.id);
     if(st.auto&&ix>-1&&ix<2){const nx=st.items.find(i=>i.id===seq[ix+1]);if(nx){nx.c=0;st.cur=nx.id;toast(it.name+' tamam · sırada '+nx.name)}}
@@ -213,16 +280,18 @@ function count(){
   save();render();
 }
 function undo(){
-  const id=st.hist.pop();if(!id)return;
+  const h=st.hist.pop();if(!h)return;
+  const id=typeof h==='string'?h:h.i,k=typeof h==='string'?today():h.d;
   const it=st.items.find(i=>i.id===id);if(!it)return;
   if(it.c===0&&it.t)it.c=it.t;
   if(it.t&&it.c===it.t)st.rounds=Math.max(0,st.rounds-1);
-  it.c=Math.max(0,it.c-1);st.cur=id;st.todayN=Math.max(0,st.todayN-1);st.all=Math.max(0,st.all-1);
+  it.c=Math.max(0,it.c-1);st.cur=id;bump(k,id,-1);st.all=Math.max(0,st.all-1);
   save();render();
 }
 function askReset(){
   $('resetBox').innerHTML='<button id="yes" style="border-color:var(--done)">Evet</button><button id="no">Hayır</button>';
-  $('yes').onclick=()=>{cur().c=0;st.hist=st.hist.filter(h=>h!==st.cur);save();restoreReset();render()};
+  // Sıfırla yalnızca tesbih sayacını sıfırlar; çekilmiş zikirler takipte kalır
+  $('yes').onclick=()=>{cur().c=0;st.hist=st.hist.filter(h=>(h.i||h)!==st.cur);save();restoreReset();render()};
   $('no').onclick=restoreReset;
 }
 function restoreReset(){$('resetBox').innerHTML='<button id="reset">Sıfırla</button>';$('reset').onclick=askReset}
@@ -235,9 +304,32 @@ function render(){
   if(document.activeElement!==$('target'))$('target').value=String(it.t);
   document.querySelectorAll('#quick button').forEach(b=>b.style.borderColor=+b.dataset.t===it.t?'var(--accent)':'');
   $('sound').checked=st.sound;$('auto').checked=st.auto;
+  if(document.activeElement!==$('vird'))$('vird').value=String(it.v||0);
+  $('wake').checked=!!st.wake;
   if(!editing)renderList();
-  $('sToday').textContent=st.todayN.toLocaleString('tr-TR');$('sAll').textContent=st.all.toLocaleString('tr-TR');$('sRounds').textContent=st.rounds;
+  renderTrack();
   paintBeads();
+}
+const fmt=n=>n.toLocaleString('tr-TR');
+const gun=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const ay=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function renderTrack(){
+  const k=today(),tn=dayTotal(k),s=streak(),vs=virdItems();
+  let w=0;for(let i=0;i<7;i++)w+=dayTotal(day(dayAt(i)));
+  $('sToday').textContent=fmt(tn);$('sStreak').textContent=fmt(s);$('sWeek').textContent=fmt(w);
+  $('sAll').textContent=fmt(st.all);$('sRounds').textContent=fmt(st.rounds);
+  const vd=vs.filter(i=>dayOf(k,i.id)>=i.v).length;
+  $('line').innerHTML=['<span>Bugün <b>'+fmt(tn)+'</b></span>',s?'<span><b>'+s+'</b> gün seri</span>':'',vs.length?'<span>vird <b>'+vd+'/'+vs.length+'</b></span>':''].filter(Boolean).join(' · ');
+  $('virds').innerHTML=vs.length?vs.map(i=>{const n=dayOf(k,i.id),ok=n>=i.v;return `<button class="vr${ok?' ok':''}" data-id="${esc(i.id)}"><b>${esc(i.name)}</b><span class="n">${ok?'✓ ':''}${fmt(n)} / ${fmt(i.v)}</span><span class="bar"><span style="width:${Math.min(100,n/i.v*100).toFixed(1)}%"></span></span></button>`}).join('')
+    :'<p class="hint">Henüz vird yok. Bir zikir seçip Ayarlar\'da "Günlük vird" yazın; her gün ilerlemeniz burada görünür.</p>';
+  const ds=[...Array(14)].map((_,i)=>dayAt(13-i)),tot=ds.map(d=>dayTotal(day(d))),mx=Math.max(1,...tot);
+  $('chart').innerHTML=ds.map((d,i)=>{const kk=day(d),n=tot[i];return `<div class="col${n?'':' zero'}${virdDone(kk)?' full':''}${i===13?' now':''}" title="${d.getDate()} ${ay[d.getMonth()]}: ${fmt(n)}"><span style="height:${(n/mx*100).toFixed(1)}%"></span><i>${d.getDate()}</i></div>`}).join('');
+  const act=tot.filter(n=>n).length;
+  $('chartNote').textContent=act?`14 günün ${act} gününde zikir çekildi · en yüksek ${fmt(Math.max(...tot))}`+(vs.length?' · sarı: tüm virdler tamam':''):'Zikir çektikçe günler burada dolacak.';
+  const name=id=>id==='_eski'?'Önceki sürümden':(st.items.find(i=>i.id===id)||{name:'Silinmiş zikir'}).name;
+  $('days').innerHTML=[...Array(7)].map((_,i)=>{const d=dayAt(i),kk=day(d),L=st.log[kk];if(!L)return '';
+    const det=Object.entries(L).sort((a,b)=>b[1]-a[1]).map(([id,n])=>esc(name(id))+' '+fmt(n)).join(' · ');
+    return `<div><b>${i===0?'Bugün':i===1?'Dün':gun[d.getDay()]}, ${d.getDate()} ${ay[d.getMonth()]}</b><span>${fmt(dayTotal(kk))}${virdDone(kk)?' ✓':''}</span><small>${det}</small></div>`}).join('');
 }
 
 $('fig').addEventListener('pointerdown',e=>{e.preventDefault();count()});
@@ -245,7 +337,7 @@ $('tap').onclick=count;$('undo').onclick=undo;$('reset').onclick=askReset;
 document.addEventListener('keydown',e=>{if(!$('menu').hidden){if(e.key==='Escape')setMenu(false);return}if(e.target.tagName==='INPUT')return;if(e.code==='Space'||e.key==='Enter'){if(e.target.tagName==='BUTTON'&&e.target.id!=='tap')return;e.preventDefault();if(e.target.id!=='tap')count()}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
 function renderList(){
   $('editBtn').textContent=editing?'Bitti':'Düzenle';
-  if(!editing){$('list').innerHTML=st.items.map(i=>`<button class="item${i.id===st.cur?' on':''}" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${esc(i.ar||'')}</small></span><span class="c">${i.c}${i.t?' / '+i.t:''}</span></button>`).join('');return}
+  if(!editing){$('list').innerHTML=st.items.map(i=>`<button class="item${i.id===st.cur?' on':''}" data-id="${esc(i.id)}"><span><b>${esc(i.name)}</b><small>${esc(i.ar||'')}</small></span><span class="c">${i.c}${i.t?' / '+i.t:''}${dayOf(today(),i.id)?'<br><small style="font-family:inherit;font-size:17px">bugün '+fmt(dayOf(today(),i.id))+'</small>':''}</span></button>`).join('');return}
   $('list').innerHTML=st.items.map(i=>`<div class="ed" data-id="${esc(i.id)}"><input class="en" value="${esc(i.name)}" maxlength="40" aria-label="Zikir adı" placeholder="Ad"><input class="ea" dir="rtl" value="${esc(i.ar||'')}" maxlength="80" aria-label="Arapça yazılış" placeholder="Arapça (isteğe bağlı)"><input class="et" type="number" min="0" max="1000000" inputmode="numeric" value="${i.t}" aria-label="Hedef"><span class="row"><span class="hint">Sayı: ${i.c} · hedef 0 = sınırsız</span><span class="row"><button data-act="save">Kaydet</button><button class="danger" data-act="del">Sil</button></span></span></div>`).join('')
     +(st.removed.length?'<button id="restore">Silinen hazır zikirleri geri getir</button>':'');
 }
@@ -279,6 +371,48 @@ $('target').addEventListener('change',e=>{if(e.target.value==='')e.target.value=
 $('quick').onclick=e=>{const b=e.target.closest('button');if(b){setT(b.dataset.t);$('target').value=b.dataset.t}};
 $('sound').onchange=e=>{st.sound=e.target.checked;save();render()};
 $('auto').onchange=e=>{st.auto=e.target.checked;save()};
+$('vird').addEventListener('input',e=>{if(e.target.value==='')return;const v=Math.floor(Number(e.target.value));if(!Number.isFinite(v)||v<0)return;cur().v=Math.min(v,1000000);save();render()});
+$('vird').addEventListener('change',e=>{if(e.target.value==='')e.target.value=String(cur().v||0)});
+$('virds').onclick=e=>{const b=e.target.closest('.vr');if(b){st.cur=b.dataset.id;save();render();setMenu(false)}};
+
+// Ekran kapanmasın (Wake Lock): destekleyen tarayıcılarda görünür
+let wl=null;
+async function lock(){
+  try{
+    if(st.wake&&document.visibilityState==='visible'){if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}
+    else if(wl){const w=wl;wl=null;await w.release()}
+  }catch(e){wl=null}
+}
+if('wakeLock' in navigator){$('wakeBox').hidden=false;lock()}
+$('wake').onchange=e=>{st.wake=e.target.checked;save();lock()};
+// Uygulama arka plandan dönünce: gün değişmiş olabilir, ekran kilidini yenile
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){render();lock()}});
+
+// Yedek: indir / yükle
+$('exportBtn').onclick=()=>{
+  try{
+    save();
+    const blob=new Blob([JSON.stringify({app:'zikirmatik',v:2,at:new Date().toISOString(),data:{...st,hist:[]}},null,1)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zikirmatik-yedek-'+today()+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast('Yedek indirildi');
+  }catch(e){toast('Yedek indirilemedi')}
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{const j=JSON.parse(await f.text());d=j&&j.data?j.data:j}catch(x){}
+  if(!d||!Array.isArray(d.items)||!d.items.every(i=>i&&typeof i.id==='string'&&typeof i.name==='string')){toast('Bu dosya bir Zikirmatik yedeği değil');return}
+  const box=$('importBox');
+  box.innerHTML='';
+  const p=document.createElement('span');p.className='hint';
+  p.textContent=d.items.length+' zikir, '+Object.keys(d.log||{}).length+' günlük kayıt. Şimdiki veriler bununla değiştirilsin mi?';
+  const y=document.createElement('button');y.textContent='Evet, yükle';y.style.borderColor='var(--done)';
+  const n=document.createElement('button');n.textContent='Vazgeç';
+  box.append(p,y,n);
+  n.onclick=()=>{box.innerHTML=''};
+  y.onclick=()=>{load({...d,hist:[]});save();box.innerHTML='';render();lock();toast('Yedek yüklendi')};
+};
 $('addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;const id='u'+Date.now();st.items.push({id,name:n,ar:'',t:Math.max(0,Math.floor(+$('target').value))||0,c:0});st.cur=id;$('newName').value='';save();render();if(editing)renderList()});
 render();
 }
